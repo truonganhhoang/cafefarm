@@ -3,7 +3,33 @@
    /api/sync    nhận thay đổi từ máy (kiểm tra quyền), trả thay đổi trong phạm vi quyền của người dùng
    /api/media   lưu, lấy ảnh/video (R2)
    /api/ai      chuyển yêu cầu tới Claude, giữ khoá API phía máy chủ
-   Ràng buộc: DB (D1), MEDIA (R2). Biến: ALLOWED_ORIGINS, DEFAULT_PIN, MODEL. Secret: SESSION_SECRET, ANTHROPIC_API_KEY. */
+   Ràng buộc bắt buộc: DB (D1). Tuỳ chọn: MEDIA (R2; nếu không có, ảnh/video lưu trong D1).
+   Biến tuỳ chọn: ALLOWED_ORIGINS, DEFAULT_PIN, MODEL. Secret tuỳ chọn: SESSION_SECRET, ANTHROPIC_API_KEY.
+   Lần chạy đầu tiên tự tạo bảng, nạp tài khoản và hộ từ SEED, sinh khoá ký phiên. */
+import { SEED } from "./seed-data.js";
+const DEFAULT_ORIGINS = "https://truonganhhoang.github.io";
+let READY = null, SECRET = null;
+async function init(env){
+  const db=env.DB;
+  await db.batch([
+    db.prepare("CREATE TABLE IF NOT EXISTS users(id TEXT PRIMARY KEY, phone TEXT UNIQUE, name TEXT, role TEXT, cids TEXT, htx TEXT, hid TEXT, pin_hash TEXT, locked INTEGER DEFAULT 0)"),
+    db.prepare("CREATE TABLE IF NOT EXISTS households(hid TEXT PRIMARY KEY, cid TEXT, htx TEXT)"),
+    db.prepare("CREATE TABLE IF NOT EXISTS docs(c TEXT, id TEXT, data TEXT, updated_at INTEGER, cid TEXT, hid TEXT, htx TEXT, seq INTEGER, PRIMARY KEY(c,id))"),
+    db.prepare("CREATE INDEX IF NOT EXISTS docs_seq ON docs(seq)"),
+    db.prepare("CREATE TABLE IF NOT EXISTS kv(k TEXT PRIMARY KEY, v TEXT)"),
+    db.prepare("CREATE TABLE IF NOT EXISTS media(id TEXT, part INTEGER, type TEXT, data BLOB, PRIMARY KEY(id,part))")
+  ]);
+  const n=await db.prepare("SELECT count(*) AS n FROM users").first();
+  if(!n.n){
+    const st=[];
+    for(const u of SEED.users) st.push(db.prepare("INSERT OR IGNORE INTO users(id,phone,name,role,cids,htx,hid) VALUES(?,?,?,?,?,?,?)").bind(u[0],u[1],u[2],u[3],JSON.stringify(u[4]||[]),u[5]||null,u[6]||null));
+    for(const h of SEED.households) st.push(db.prepare("INSERT OR IGNORE INTO households(hid,cid,htx) VALUES(?,?,?)").bind(h[0],h[1],h[2]||null));
+    for(let i=0;i<st.length;i+=100) await db.batch(st.slice(i,i+100));
+  }
+  let k=await db.prepare("SELECT v FROM kv WHERE k='secret'").first();
+  if(!k){ const r=b64u(crypto.getRandomValues(new Uint8Array(32))); await db.prepare("INSERT OR IGNORE INTO kv(k,v) VALUES('secret',?)").bind(r).run(); k=await db.prepare("SELECT v FROM kv WHERE k='secret'").first(); }
+  SECRET = env.SESSION_SECRET || k.v;
+}
 const HH_COLLS = new Set(["households","plots","soil","inputs","harvests","reports"]);
 const SHARED = new Set(["questions","prices","broadcasts"]);
 const ALL_COLLS = new Set([...HH_COLLS, ...SHARED, "notifications", "users"]);
@@ -12,8 +38,8 @@ const b64u = buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\
 const fromB64u = s => Uint8Array.from(atob(s.replace(/-/g,"+").replace(/_/g,"/")), c => c.charCodeAt(0));
 async function hmac(secret, data){ const k=await crypto.subtle.importKey("raw",enc.encode(secret),{name:"HMAC",hash:"SHA-256"},false,["sign","verify"]); return b64u(await crypto.subtle.sign("HMAC",k,enc.encode(data))); }
 async function sha256hex(s){ const b=await crypto.subtle.digest("SHA-256",enc.encode(s)); return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join(""); }
-async function makeToken(env,u){ const body=b64u(enc.encode(JSON.stringify({uid:u.id,exp:Date.now()+30*86400000}))); return body+"."+await hmac(env.SESSION_SECRET||"dev-secret",body); }
-async function readToken(env,req){ const h=req.headers.get("authorization")||""; const tok=h.replace(/^Bearer\s+/i,""); const [body,sig]=tok.split("."); if(!body||!sig) return null; if(sig!==await hmac(env.SESSION_SECRET||"dev-secret",body)) return null; const p=JSON.parse(new TextDecoder().decode(fromB64u(body))); if(p.exp<Date.now()) return null; const u=await env.DB.prepare("SELECT * FROM users WHERE id=?").bind(p.uid).first(); if(!u||u.locked) return null; u.cids=JSON.parse(u.cids||"[]"); return u; }
+async function makeToken(env,u){ const body=b64u(enc.encode(JSON.stringify({uid:u.id,exp:Date.now()+30*86400000}))); return body+"."+await hmac(SECRET,body); }
+async function readToken(env,req){ const h=req.headers.get("authorization")||""; const tok=h.replace(/^Bearer\s+/i,""); const [body,sig]=tok.split("."); if(!body||!sig) return null; if(sig!==await hmac(SECRET,body)) return null; const p=JSON.parse(new TextDecoder().decode(fromB64u(body))); if(p.exp<Date.now()) return null; const u=await env.DB.prepare("SELECT * FROM users WHERE id=?").bind(p.uid).first(); if(!u||u.locked) return null; u.cids=JSON.parse(u.cids||"[]"); return u; }
 
 function hidOf(c, d){ if(d.hid) return d.hid; if(c==="households") return null; const pid=d.plotId||""; const i=pid.lastIndexOf("-L"); return i>0?pid.slice(0,i):null; }
 async function resolveScope(env, c, id, d){
@@ -45,13 +71,15 @@ function visibleSQL(u){
 export default {
   async fetch(req, env){
     const url=new URL(req.url), origin=req.headers.get("Origin")||"";
-    const allowed=(env.ALLOWED_ORIGINS||"").split(",").map(s=>s.trim()).filter(Boolean);
+    const allowed=(env.ALLOWED_ORIGINS||DEFAULT_ORIGINS).split(",").map(s=>s.trim()).filter(Boolean);
     const okOrigin = !origin || !allowed.length || allowed.includes(origin);
     const cors={"Access-Control-Allow-Origin":origin&&okOrigin?origin:"*","Access-Control-Allow-Methods":"GET, POST, PUT, OPTIONS","Access-Control-Allow-Headers":"content-type, authorization","Vary":"Origin"};
     const json=(o,s=200)=>new Response(JSON.stringify(o),{status:s,headers:{...cors,"content-type":"application/json"}});
     if(req.method==="OPTIONS") return new Response(null,{headers:cors});
     if(!okOrigin) return json({error:"origin"},403);
     try{
+      if(!READY) READY=init(env).catch(e=>{ READY=null; throw e; });
+      await READY;
       if(url.pathname==="/api/login" && req.method==="POST"){
         const {phone,pin}=await req.json(); const u=await env.DB.prepare("SELECT * FROM users WHERE phone=?").bind(String(phone||"")).first();
         if(!u||u.locked) return json({error:"auth"},401);
@@ -61,6 +89,15 @@ export default {
       }
       if(url.pathname.startsWith("/api/media/")){
         const key=decodeURIComponent(url.pathname.slice(11)); if(!/^[\w-]{4,80}$/.test(key)) return json({error:"key"},400);
+        if(!env.MEDIA){
+          if(req.method==="GET"){ const rows=(await env.DB.prepare("SELECT type,data FROM media WHERE id=? ORDER BY part").bind(key).all()).results||[]; if(!rows.length) return json({error:"not_found"},404);
+            const parts=rows.map(r=>new Uint8Array(r.data)); const out=new Uint8Array(parts.reduce((a,p)=>a+p.length,0)); let o=0; for(const p of parts){ out.set(p,o); o+=p.length; }
+            return new Response(out,{headers:{...cors,"content-type":rows[0].type||"application/octet-stream","cache-control":"private, max-age=31536000"}}); }
+          if(req.method==="PUT"){ const u=await readToken(env,req); if(!u) return json({error:"auth"},401); const buf=new Uint8Array(await req.arrayBuffer()); if(buf.length>60*1024*1024) return json({error:"too_large"},413);
+            const type=req.headers.get("content-type")||"application/octet-stream", CH=900*1024, st=[env.DB.prepare("DELETE FROM media WHERE id=?").bind(key)];
+            for(let i=0,p=0;i<buf.length;i+=CH,p++) st.push(env.DB.prepare("INSERT INTO media(id,part,type,data) VALUES(?,?,?,?)").bind(key,p,type,buf.slice(i,i+CH)));
+            for(let i=0;i<st.length;i+=20) await env.DB.batch(st.slice(i,i+20)); return json({ok:true}); }
+        }
         if(req.method==="GET"){ const o=await env.MEDIA.get(key); if(!o) return json({error:"not_found"},404); return new Response(o.body,{headers:{...cors,"content-type":o.httpMetadata&&o.httpMetadata.contentType||"application/octet-stream","cache-control":"private, max-age=31536000"}}); }
         if(req.method==="PUT"){ const u=await readToken(env,req); if(!u) return json({error:"auth"},401); const len=+req.headers.get("content-length")||0; if(len>80*1024*1024) return json({error:"too_large"},413); await env.MEDIA.put(key,req.body,{httpMetadata:{contentType:req.headers.get("content-type")||"application/octet-stream"},customMetadata:{by:u.id}}); return json({ok:true}); }
       }

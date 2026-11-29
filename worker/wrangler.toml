@@ -2,15 +2,16 @@ name = "cafefarm-api"
 main = "worker.js"
 compatibility_date = "2026-11-01"
 
-[vars]
-ALLOWED_ORIGINS = "https://truonganhhoang.github.io"
-DEFAULT_PIN = "1234"
+# Mặc định cho phép https://truonganhhoang.github.io; đổi nếu đặt ứng dụng ở tên miền khác.
+# [vars]
+# ALLOWED_ORIGINS = "https://truonganhhoang.github.io"
 
 [[d1_databases]]
 binding = "DB"
 database_name = "cafefarm"
-database_id = "THAY_BANG_ID_SAU_KHI_TAO"
+database_id = "b72d0657-2fae-480b-9b80-0745ce8f8f52"
 
-[[r2_buckets]]
-binding = "MEDIA"
-bucket_name = "cafefarm-media"
+# Tuỳ chọn: lưu ảnh/video trên R2 thay vì D1
+# [[r2_buckets]]
+# binding = "MEDIA"
+# bucket_name = "cafefarm-media"
