@@ -4,7 +4,7 @@
    AI_ENDPOINT: để trống thì dùng SYNC_ENDPOINT + "/api/ai".
    DEFAULT_PIN: PIN cấp kèm tài khoản mới khi chưa có máy chủ. */
 window.CF_CONFIG = {
-  SYNC_ENDPOINT: "",
+  SYNC_ENDPOINT: "https://cafefarm-api.truonganhhoang.workers.dev",
   AI_ENDPOINT: "",
   DEFAULT_PIN: "1234"
 };

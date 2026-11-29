@@ -156,7 +156,7 @@ async function aiCall(messages, images=[]){
   const body={messages}; if(images.length) body.images=await Promise.all(images.slice(0,4).map(async b=>({media_type:b.type||"image/jpeg",data:await blobToB64(b)})));
   const headers={"content-type":"application/json"}; if(Store.session&&Store.session.token) headers.authorization="Bearer "+Store.session.token;
   let r; try{ r=await fetch(AI_URL,{method:"POST",headers,body:JSON.stringify(body)}); }catch(e){ throw {code:"offline"}; }
-  if(!r.ok) throw {code:r.status===429?"rate_limited":"error"};
+  if(!r.ok) throw {code:r.status===429?"rate_limited":r.status===503?"no_ai":"error"};
   const j=await r.json(); return j.text||"";
 }
 async function aiJSON(prompt, images){ const txt=await aiCall([{role:"user",content:prompt}],images); const m=txt.match(/\{[\s\S]*\}/); return JSON.parse(m?m[0]:txt); }

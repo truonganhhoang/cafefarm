@@ -1,5 +1,5 @@
 /* Service worker: lưu toàn bộ ứng dụng để mở được khi không có mạng. */
-const VERSION = "cf3-v1";
+const VERSION = "cf3-v2";
 const ASSETS = ["./","index.html","config.js","css/app.css","manifest.webmanifest","icons/icon.svg","icons/icon-192.png","icons/icon-512.png",
   "js/i18n.js","js/data.js","js/content.js","js/registry.js","js/seed.js","js/models.js","js/store.js","js/app-core.js","js/app-farmer.js","js/app-dash.js","js/main.js"];
 const RUNTIME = ["fonts.googleapis.com","fonts.gstatic.com","cdnjs.cloudflare.com"];

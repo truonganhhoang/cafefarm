@@ -43,7 +43,7 @@ Kết quả kèm khoảng tin cậy 80%. Lượng phân khuyến nghị tính t�
 - Khi có mạng, hàng đợi tự gửi lên máy chủ và nhận thay đổi của người khác. Xung đột: bản sửa sau cùng thắng.
 - Máy chủ kiểm tra quyền khi ghi và chỉ trả dữ liệu trong phạm vi của từng vai trò.
 
-Khi chưa cấu hình máy chủ (`SYNC_ENDPOINT` rỗng), dữ liệu chỉ lưu trên thiết bị đang dùng.
+Nếu để `SYNC_ENDPOINT` rỗng trong `config.js`, dữ liệu chỉ lưu trên thiết bị đang dùng.
 
 ## Cấu trúc
 
@@ -63,32 +63,21 @@ worker/           máy chủ đồng bộ (Cloudflare Workers + D1 + R2)
 
 Sổ đăng ký ban đầu trong `js/registry.js` là bộ dữ liệu khởi tạo theo đúng danh mục xã, phường sau sắp xếp (NQ 1681/NQ-UBTVQH15). Khi đưa vào sử dụng, thay bằng số liệu điều tra thực tế của từng xã.
 
-## Triển khai máy chủ đồng bộ (Cloudflare)
+## Máy chủ đồng bộ (Cloudflare)
 
-Cần tài khoản Cloudflare (gói miễn phí đủ dùng) và Node.js.
+Đang chạy tại **https://cafefarm-api.truonganhhoang.workers.dev** (Worker `cafefarm-api`, cơ sở dữ liệu D1 `cafefarm`), đã điền trong `config.js`.
 
-```bash
-cd worker
-npx wrangler login
-npx wrangler d1 create cafefarm            # chép database_id vào wrangler.toml
-npx wrangler r2 bucket create cafefarm-media
-npx wrangler d1 execute cafefarm --remote --file schema.sql
-node seed.mjs                               # sinh seed.sql từ sổ đăng ký
-npx wrangler d1 execute cafefarm --remote --file seed.sql
-npx wrangler secret put SESSION_SECRET      # chuỗi ngẫu nhiên dài
-npx wrangler secret put ANTHROPIC_API_KEY   # tuỳ chọn, để bật AI
-npx wrangler deploy
-```
+Máy chủ tự khởi tạo ở lần chạy đầu: tạo bảng, nạp tài khoản và hộ từ sổ đăng ký, sinh khoá ký phiên. Ảnh, video lưu trong D1; muốn lưu trên R2 thì tạo bucket và gắn binding `MEDIA`.
 
-Sau đó điền địa chỉ Worker (ví dụ `https://cafefarm-api.<tên>.workers.dev`) vào `config.js`:
+**Cập nhật mã máy chủ**
+- Cách 1 (không cần cài gì): chạy `node worker/seed.mjs` để sinh `worker/dist/cafefarm-api.js`, mở Worker trên dash.cloudflare.com → Edit code, dán toàn bộ tệp đó, bấm Deploy.
+- Cách 2: `cd worker && npx wrangler deploy` (đã có `database_id` trong `wrangler.toml`).
 
-```js
-window.CF_CONFIG = { SYNC_ENDPOINT: "https://cafefarm-api.<tên>.workers.dev", AI_ENDPOINT: "https://cafefarm-api.<tên>.workers.dev", DEFAULT_PIN: "1234" };
-```
+**Bật AI** (Bác sĩ cây, nhận định báo cáo bất thường): Worker → Settings → Variables and secrets → thêm secret `ANTHROPIC_API_KEY`.
+
+Tuỳ chọn: biến `ALLOWED_ORIGINS` (mặc định `https://truonganhhoang.github.io`), `DEFAULT_PIN` (mặc định 1234), `MODEL`.
 
 API: `POST /api/login`, `POST /api/sync`, `PUT|GET /api/media/:id`, `POST /api/ai`, `GET /api/health`.
-
-Chạy thử máy chủ trên máy: `npx wrangler d1 execute cafefarm --local --file schema.sql`, tương tự với `seed.sql`, rồi `npx wrangler dev`.
 
 ## Nguồn dữ liệu
 
