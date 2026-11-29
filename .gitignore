@@ -1,0 +1,3 @@
+worker/seed.sql
+worker/.wrangler/
+node_modules/

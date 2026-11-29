@@ -1,0 +1,17 @@
+{
+  "name": "Cà phê Tây Bắc",
+  "short_name": "Cà phê TB",
+  "description": "Quản lý vùng trồng cà phê chè Tây Bắc: cảnh báo, sức khoẻ đất, vật tư, năng suất, EUDR",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#EEF2EC",
+  "theme_color": "#1E5B39",
+  "lang": "vi",
+  "icons": [
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"},
+    {"src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml"}
+  ]
+}

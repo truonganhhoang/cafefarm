@@ -1,6 +1,16 @@
-name = "caphe-taybac-ai"
+name = "cafefarm-api"
 main = "worker.js"
 compatibility_date = "2026-11-01"
 
 [vars]
 ALLOWED_ORIGINS = "https://truonganhhoang.github.io"
+DEFAULT_PIN = "1234"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "cafefarm"
+database_id = "THAY_BANG_ID_SAU_KHI_TAO"
+
+[[r2_buckets]]
+binding = "MEDIA"
+bucket_name = "cafefarm-media"

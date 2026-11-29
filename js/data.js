@@ -1,25 +1,24 @@
-/* Dữ liệu demo Cà phê Tây Bắc 2.0 cho tỉnh Sơn La.
-   - Địa danh: 75 xã, phường theo Nghị quyết 1681/NQ-UBTVQH15 (hiệu lực 01/7/2025).
-   - Thời tiết: Open-Meteo (mô hình dự báo và tái phân tích ERA5), lấy ngày 21/11/2026.
-     Toạ độ tâm xã là ước lượng; gridElev là độ cao ô lưới mô hình.
-   - Hộ trồng cà phê: dữ liệu giả lập, không phải hộ thật. */
+/* Danh mục địa bàn và dữ liệu tham chiếu — Cà phê Tây Bắc.
+   - Địa danh: xã, phường theo Nghị quyết 1681/NQ-UBTVQH15 (hiệu lực 01/7/2025).
+   - Thời tiết dự phòng khi không có mạng: Open-Meteo, bản lưu ngày 21/11/2026; đợt rét 6–19/1/2025 (ERA5).
+     Toạ độ tâm xã là ước lượng; gridElev là độ cao ô lưới mô hình. */
 "use strict";
 const COMMUNES = [
- {id:"chiengan",  code:"CA", kind:"Phường", name:"Chiềng An",   from:"P. Chiềng An, X. Chiềng Xôm, X. Chiềng Đen", lat:21.300, lng:103.925, gridElev:681, range:[650,950],  n:26},
- {id:"chiengcoi", code:"CC", kind:"Phường", name:"Chiềng Cơi",  from:"P. Chiềng Cơi, X. Hua La, X. Chiềng Cọ",    lat:21.335, lng:103.955, gridElev:676, range:[650,900],  n:26},
- {id:"chiengsinh",code:"CS", kind:"Phường", name:"Chiềng Sinh", from:"P. Chiềng Sinh, X. Chiềng Ngần",            lat:21.290, lng:103.990, gridElev:652, range:[620,850],  n:12},
- {id:"chiengmai", code:"CM", kind:"Xã", name:"Chiềng Mai",  from:"Chiềng Ban, Chiềng Kheo, Chiềng Dong, Chiềng Ve, Chiềng Mai", lat:21.165, lng:103.975, gridElev:900, range:[800,1100], n:34},
- {id:"maison",    code:"MS", kind:"Xã", name:"Mai Sơn",     from:"TT Hát Lót, X. Hát Lót, X. Cò Nòi",           lat:21.150, lng:104.130, gridElev:693, range:[600,800],  n:14},
- {id:"chiengmung",code:"MG", kind:"Xã", name:"Chiềng Mung",  from:"Mường Bằng, Mường Bon, Chiềng Mung",         lat:21.225, lng:104.030, gridElev:620, range:[550,800],  n:18},
- {id:"muongchanh",code:"MC", kind:"Xã", name:"Mường Chanh",  from:"Chiềng Chung (Mai Sơn cũ), Mường Chanh",     lat:21.110, lng:103.955, gridElev:925, range:[800,1100], n:40},
- {id:"chiengsung",code:"SU", kind:"Xã", name:"Chiềng Sung",  from:"Chiềng Chăn, Chiềng Sung",                    lat:21.205, lng:104.105, gridElev:658, range:[600,850],  n:14},
- {id:"thuanchau", code:"TC", kind:"Xã", name:"Thuận Châu",   from:"TT Thuận Châu, Phổng Ly, Thôm Mòn, Tông Lạnh, Chiềng Pấc", lat:21.430, lng:103.700, gridElev:559, range:[600,900], n:16},
- {id:"binhthuan", code:"BT", kind:"Xã", name:"Bình Thuận",   from:"Phổng Lái, Chiềng Pha",                        lat:21.475, lng:103.785, gridElev:399, range:[550,800],  n:10},
- {id:"muoinoi",   code:"MN", kind:"Xã", name:"Muổi Nọi",     from:"Bản Lầm, Bon Phặng, Muổi Nọi",                lat:21.395, lng:103.805, gridElev:656, range:[600,900],  n:22},
- {id:"namlau",    code:"NL", kind:"Xã", name:"Nậm Lầu",      from:"Chiềng Bôm, Púng Tra, Nậm Lầu",               lat:21.300, lng:103.715, gridElev:898, range:[800,1100], n:30},
- {id:"muongla",   code:"ML", kind:"Xã", name:"Mường La",     from:"TT Ít Ong, Nặm Păm, Chiềng San, Chiềng Muôn, Mường Trai, Pi Toong", lat:21.520, lng:104.040, gridElev:379, range:[600,950], n:10},
- {id:"yenchau",   code:"YC", kind:"Xã", name:"Yên Châu",     from:"TT Yên Châu, Chiềng Đông, Chiềng Sàng, Chiềng Pằn, Chiềng Khoi, Sặp Vạt", lat:21.050, lng:104.300, gridElev:286, range:[600,900], n:8},
- {id:"sopcop",    code:"SC", kind:"Xã", name:"Sốp Cộp",      from:"Mường Và, Nậm Lạnh, Sốp Cộp",                 lat:20.935, lng:103.580, gridElev:852, range:[750,1050], n:14}
+ {prov:"Sơn La",id:"chiengan",  code:"CA", kind:"Phường", name:"Chiềng An",   from:"P. Chiềng An, X. Chiềng Xôm, X. Chiềng Đen", lat:21.300, lng:103.925, gridElev:681, range:[650,950],  n:26},
+ {prov:"Sơn La",id:"chiengcoi", code:"CC", kind:"Phường", name:"Chiềng Cơi",  from:"P. Chiềng Cơi, X. Hua La, X. Chiềng Cọ",    lat:21.335, lng:103.955, gridElev:676, range:[650,900],  n:26},
+ {prov:"Sơn La",id:"chiengsinh",code:"CS", kind:"Phường", name:"Chiềng Sinh", from:"P. Chiềng Sinh, X. Chiềng Ngần",            lat:21.290, lng:103.990, gridElev:652, range:[620,850],  n:12},
+ {prov:"Sơn La",id:"chiengmai", code:"CM", kind:"Xã", name:"Chiềng Mai",  from:"Chiềng Ban, Chiềng Kheo, Chiềng Dong, Chiềng Ve, Chiềng Mai", lat:21.165, lng:103.975, gridElev:900, range:[800,1100], n:34},
+ {prov:"Sơn La",id:"maison",    code:"MS", kind:"Xã", name:"Mai Sơn",     from:"TT Hát Lót, X. Hát Lót, X. Cò Nòi",           lat:21.150, lng:104.130, gridElev:693, range:[600,800],  n:14},
+ {prov:"Sơn La",id:"chiengmung",code:"MG", kind:"Xã", name:"Chiềng Mung",  from:"Mường Bằng, Mường Bon, Chiềng Mung",         lat:21.225, lng:104.030, gridElev:620, range:[550,800],  n:18},
+ {prov:"Sơn La",id:"muongchanh",code:"MC", kind:"Xã", name:"Mường Chanh",  from:"Chiềng Chung (Mai Sơn cũ), Mường Chanh",     lat:21.110, lng:103.955, gridElev:925, range:[800,1100], n:40},
+ {prov:"Sơn La",id:"chiengsung",code:"SU", kind:"Xã", name:"Chiềng Sung",  from:"Chiềng Chăn, Chiềng Sung",                    lat:21.205, lng:104.105, gridElev:658, range:[600,850],  n:14},
+ {prov:"Sơn La",id:"thuanchau", code:"TC", kind:"Xã", name:"Thuận Châu",   from:"TT Thuận Châu, Phổng Ly, Thôm Mòn, Tông Lạnh, Chiềng Pấc", lat:21.430, lng:103.700, gridElev:559, range:[600,900], n:16},
+ {prov:"Sơn La",id:"binhthuan", code:"BT", kind:"Xã", name:"Bình Thuận",   from:"Phổng Lái, Chiềng Pha",                        lat:21.475, lng:103.785, gridElev:399, range:[550,800],  n:10},
+ {prov:"Sơn La",id:"muoinoi",   code:"MN", kind:"Xã", name:"Muổi Nọi",     from:"Bản Lầm, Bon Phặng, Muổi Nọi",                lat:21.395, lng:103.805, gridElev:656, range:[600,900],  n:22},
+ {prov:"Sơn La",id:"namlau",    code:"NL", kind:"Xã", name:"Nậm Lầu",      from:"Chiềng Bôm, Púng Tra, Nậm Lầu",               lat:21.300, lng:103.715, gridElev:898, range:[800,1100], n:30},
+ {prov:"Sơn La",id:"muongla",   code:"ML", kind:"Xã", name:"Mường La",     from:"TT Ít Ong, Nặm Păm, Chiềng San, Chiềng Muôn, Mường Trai, Pi Toong", lat:21.520, lng:104.040, gridElev:379, range:[600,950], n:10},
+ {prov:"Sơn La",id:"yenchau",   code:"YC", kind:"Xã", name:"Yên Châu",     from:"TT Yên Châu, Chiềng Đông, Chiềng Sàng, Chiềng Pằn, Chiềng Khoi, Sặp Vạt", lat:21.050, lng:104.300, gridElev:286, range:[600,900], n:8},
+ {prov:"Sơn La",id:"sopcop",    code:"SC", kind:"Xã", name:"Sốp Cộp",      from:"Mường Và, Nậm Lạnh, Sốp Cộp",                 lat:20.935, lng:103.580, gridElev:852, range:[750,1050], n:14}
 ];
 
 /* tn: nhiệt độ thấp nhất (°C), tx: cao nhất, r: mưa (mm), h: độ ẩm TB (%), c: mây TB (%), w: gió mạnh nhất (km/h) */
@@ -60,10 +59,46 @@ const WX = {
  }}
 };
 
-/* Số liệu toàn tỉnh có nguồn (hiển thị trên bảng điều hành) */
-const PROVINCE_FACTS = [
- {v:"36.397 ha", k:"Diện tích cà phê toàn tỉnh", src:"Sở NN&MT Sơn La, 28/7/2026"},
- {v:"~40.000 tấn", k:"Cà phê nhân ước năm 2026", src:"Sở NN&MT Sơn La, 28/7/2026"},
- {v:"58.336 ha · 158.416 lô", k:"Đã thu thập dữ liệu vùng trồng tại 28 xã, phường", src:"Báo Đại biểu Nhân dân, số liệu đến 18/10/2026"},
- {v:"6.098,9 ha", k:"Thí điểm số hoá EUDR ở Mường Chanh và Nậm Lầu", src:"Báo Đại biểu Nhân dân, 30/10/2026"}
+/* Số liệu vùng có nguồn (hiển thị trên bảng điều hành) */
+const REGION_FACTS = [
+ {v:"36.397 ha", k:{vi:"Diện tích cà phê tỉnh Sơn La",en:"Coffee area, Son La province"}, src:{vi:"Sở NN&MT Sơn La, 28/7/2026",en:"Son La Dept. of Agriculture & Environment, 28 Jul 2026"}},
+ {v:"~40.000 t", k:{vi:"Cà phê nhân ước năm 2026 (Sơn La)",en:"Estimated green coffee 2026 (Son La)"}, src:{vi:"Sở NN&MT Sơn La, 28/7/2026",en:"Son La DAE, 28 Jul 2026"}},
+ {v:"58.336 ha · 158.416", k:{vi:"Diện tích và số lô đã thu thập dữ liệu tại 28 xã, phường",en:"Area and plots surveyed in 28 communes"}, src:{vi:"Báo Đại biểu Nhân dân, số liệu đến 18/10/2026",en:"Dai bieu Nhan dan, data to 18 Oct 2026"}},
+ {v:"6.098,9 ha", k:{vi:"Số hoá vùng trồng EUDR ở Mường Chanh và Nậm Lầu",en:"EUDR plot digitisation, Muong Chanh & Nam Lau"}, src:{vi:"Báo Đại biểu Nhân dân, 30/10/2026",en:"Dai bieu Nhan dan, 30 Oct 2026"}}
 ];
+
+/* Thang đánh giá đất (tham khảo thang phân cấp thông dụng ở Việt Nam) */
+const SOIL_SCALE = {
+ pH:   {unit:"",        bands:[[0,4.5,"very_low"],[4.5,5.0,"low"],[5.0,6.0,"good"],[6.0,6.5,"high"],[6.5,14,"very_high"]], target:[5.0,6.0]},
+ om:   {unit:"%",       bands:[[0,2,"low"],[2,4,"medium"],[4,99,"good"]], target:[3,6]},
+ p2o5: {unit:"mg/100g", bands:[[0,5,"low"],[5,10,"medium"],[10,999,"good"]], target:[10,20]},
+ k2o:  {unit:"mg/100g", bands:[[0,10,"low"],[10,20,"medium"],[20,999,"good"]], target:[20,30]}
+};
+
+/* Dinh dưỡng lấy đi theo 1 tấn cà phê nhân (≈ 6 tấn quả tươi): FAO — 40 kg N, 2,2 kg P (≈5 kg P2O5), 53 kg K (≈64 kg K2O) */
+const NUTRIENT_REMOVAL = {N:40, P2O5:5, K2O:64, cherryPerGreen:6};
+/* Hệ số sử dụng phân (tham khảo) và phần bón cho sinh trưởng thân lá */
+const FERT_EFF = {N:0.6, P2O5:0.3, K2O:0.7, vegFactor:1.5};
+const FERT_PRODUCTS = [
+ {id:"ure", name:{vi:"Urê (46% N)",en:"Urea (46% N)"}, N:46, P2O5:0, K2O:0},
+ {id:"lan", name:{vi:"Lân nung chảy (16% P₂O₅)",en:"Fused phosphate (16% P₂O₅)"}, N:0, P2O5:16, K2O:0},
+ {id:"kcl", name:{vi:"Kali clorua (60% K₂O)",en:"Muriate of potash (60% K₂O)"}, N:0, P2O5:0, K2O:60},
+ {id:"npk", name:{vi:"NPK 16-8-16",en:"NPK 16-8-16"}, N:16, P2O5:8, K2O:16},
+ {id:"npk2",name:{vi:"NPK 15-5-20",en:"NPK 15-5-20"}, N:15, P2O5:5, K2O:20},
+ {id:"huuco",name:{vi:"Phân hữu cơ vi sinh",en:"Bio-organic fertiliser"}, N:2, P2O5:1, K2O:1, organic:true},
+ {id:"voi", name:{vi:"Vôi bột",en:"Agricultural lime"}, N:0, P2O5:0, K2O:0, lime:true}
+];
+/* Hoạt chất cấm hoặc đã loại khỏi Danh mục thuốc BVTV được phép sử dụng tại Việt Nam — cập nhật theo thông tư của Bộ NN&MT */
+const BANNED_AI = [
+ {ai:"glyphosate", note:{vi:"Loại khỏi danh mục từ 2019",en:"Removed from the permitted list in 2019"}},
+ {ai:"paraquat", note:{vi:"Đã loại khỏi danh mục",en:"Removed from the permitted list"}},
+ {ai:"2,4-d", note:{vi:"Đã loại khỏi danh mục",en:"Removed from the permitted list"}},
+ {ai:"chlorpyrifos ethyl", note:{vi:"Chỉ được dùng đến 12/2/2021",en:"Use allowed only until 12 Feb 2021"}},
+ {ai:"fipronil", note:{vi:"Chỉ được dùng đến 12/2/2021",en:"Use allowed only until 12 Feb 2021"}},
+ {ai:"carbosulfan", note:{vi:"Đang loại bỏ theo Thông tư 75/2025/TT-BNNMT",en:"Being phased out under Circular 75/2025"}, phaseout:true},
+ {ai:"benfuracarb", note:{vi:"Đang loại bỏ theo Thông tư 75/2025/TT-BNNMT",en:"Being phased out under Circular 75/2025"}, phaseout:true}
+];
+/* Đường cong năng suất tham chiếu theo tuổi cây (hệ số so với năng suất ổn định) */
+const AGE_CURVE = [[0,0],[1,0],[2,0.1],[3,0.4],[4,0.75],[5,1],[12,1],[15,0.85],[20,0.65],[40,0.5]];
+/* Năng suất tham chiếu cà phê chè kinh doanh ổn định (tấn quả tươi/ha). Mường Chanh: gần 40.000 tấn quả/năm trên gần 2.900 ha (VINAGRI, 10/2026) */
+const YIELD_REF = {base:12, variety:{Catimor:1, Typica:0.75, Bourbon:0.8, Stamaya:1.1, "Khác":0.85}};
