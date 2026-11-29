@@ -65,6 +65,7 @@ let rebuildT=null;
 const DATA_COLLS=new Set(["households","plots","soil","inputs","harvests","users"]);
 function onStore(c){
   if(c==="_status"){ renderSync(); return; }
+  if(c==="_auth"){ if(A.user){ logout(); toast(t("relogin")); } return; }
   if(DATA_COLLS.has(c)){ clearTimeout(rebuildT); rebuildT=setTimeout(()=>{ rebuild(); renderAll(); },60); return; }
   clearTimeout(onStore._t); onStore._t=setTimeout(renderAll,60);
 }

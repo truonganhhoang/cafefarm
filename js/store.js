@@ -77,6 +77,7 @@ const Store = (function(){
   }
   let syncing=false;
   async function sync(){
+    if(endpoint&&navigator.onLine&&session&&!session.token){ emit("_auth"); return; }
     if(!endpoint||!navigator.onLine||syncing||!session||!session.token) { updateStatus(); return; }
     syncing=true; status.state="syncing"; status.error=""; emit("_status");
     try{
@@ -104,6 +105,7 @@ const Store = (function(){
       if(outbox.length) setTimeout(sync,200);
     }catch(e){ if(!status.error) status.error=String(e.message||e); }
     syncing=false; status.state="idle"; updateStatus();
+    if(status.error==="auth") emit("_auth");
   }
   return {init, all, get, put, remove, subscribe, putMedia, mediaURL, mediaBlob, login, logout, setPin, sync,
     get session(){ return session; }, get status(){ return status; }, endpoint, newId};
