@@ -1,5 +1,5 @@
 /* Service worker: lưu toàn bộ ứng dụng để mở được khi không có mạng. */
-const VERSION = "cf3-v3";
+const VERSION = "cf3-v4";
 const ASSETS = ["./","index.html","config.js","css/app.css","manifest.webmanifest","icons/icon.svg","icons/icon-192.png","icons/icon-512.png",
   "js/i18n.js","js/data.js","js/content.js","js/registry.js","js/seed.js","js/models.js","js/store.js","js/app-core.js","js/app-farmer.js","js/app-dash.js","js/main.js"];
 const RUNTIME = ["fonts.googleapis.com","fonts.gstatic.com","cdnjs.cloudflare.com"];
@@ -14,7 +14,7 @@ self.addEventListener("fetch", e => {
   // cấu hình: ưu tiên bản mới trên mạng (chờ tối đa 3 giây), mất mạng thì dùng bản đã lưu
   if (sameOrigin && url.pathname.endsWith("/config.js")) {
     e.respondWith(caches.open(VERSION).then(async c => {
-      const net = fetch(req).then(r => { if (r && r.ok) c.put("config.js", r.clone()); return r; }).catch(() => null);
+      const net = fetch(req, { cache: "no-cache" }).then(r => { if (r && r.ok) c.put("config.js", r.clone()); return r; }).catch(() => null);
       const timeout = new Promise(res => setTimeout(() => res(null), 3000));
       return (await Promise.race([net, timeout])) || (await c.match("config.js")) || (await net) || Response.error();
     }));
